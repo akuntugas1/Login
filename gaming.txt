@@ -1,0 +1,163 @@
+Lu minta simpel — ini gw potong ke versi paling minimal yang masih jalan.
+Gak ada hiasan, gak ada ribet. Hafalin ini aja.
+🔥 1. LOGIN
+📄 activity_main.xml
+XML
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical">
+
+    <EditText android:id="@+id/email" android:hint="Email"/>
+    <EditText android:id="@+id/password" android:hint="Password"/>
+    <Button android:id="@+id/login" android:text="Login"/>
+    <Button android:id="@+id/daftar" android:text="Daftar"/>
+
+</LinearLayout>
+📄 MainActivity.java
+Java
+EditText email, password;
+
+@Override
+protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    setContentView(R.layout.activity_main);
+
+    email = findViewById(R.id.email);
+    password = findViewById(R.id.password);
+
+    findViewById(R.id.daftar).setOnClickListener(v ->
+        startActivity(new Intent(this, DaftarActivity.class))
+    );
+
+    findViewById(R.id.login).setOnClickListener(v -> {
+
+        RequestQueue q = Volley.newRequestQueue(this);
+
+        StringRequest r = new StringRequest(
+            Request.Method.POST,
+            "API_LOGIN",
+
+            res -> startActivity(new Intent(this, MenuActivity.class)),
+            err -> Toast.makeText(this,"Gagal",0).show()
+        ){
+            protected Map<String,String> getParams(){
+                Map<String,String> d = new HashMap<>();
+                d.put("email", email.getText().toString());
+                d.put("password", password.getText().toString());
+                return d;
+            }
+        };
+
+        q.add(r);
+    });
+}
+🔥 2. DAFTAR
+📄 activity_daftar.xml
+XML
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical">
+
+    <EditText android:id="@+id/nama" android:hint="Nama"/>
+    <EditText android:id="@+id/email" android:hint="Email"/>
+    <EditText android:id="@+id/password" android:hint="Password"/>
+    <Button android:id="@+id/kirim" android:text="Daftar"/>
+
+</LinearLayout>
+📄 DaftarActivity.java
+Java
+@Override
+protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    setContentView(R.layout.activity_daftar);
+
+    findViewById(R.id.kirim).setOnClickListener(v -> {
+
+        RequestQueue q = Volley.newRequestQueue(this);
+
+        StringRequest r = new StringRequest(
+            Request.Method.POST,
+            "API_DAFTAR",
+
+            res -> finish(),
+            err -> Toast.makeText(this,"Gagal",0).show()
+        );
+
+        q.add(r);
+    });
+}
+🔥 3. MENU (AMBIL JSON)
+📄 activity_menu.xml
+XML
+<ListView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/list"/>
+📄 MenuActivity.java
+Java
+@Override
+protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    setContentView(R.layout.activity_menu);
+
+    ListView list = findViewById(R.id.list);
+
+    RequestQueue q = Volley.newRequestQueue(this);
+
+    StringRequest r = new StringRequest(
+        Request.Method.GET,
+        "API_PRODUK",
+
+        res -> {
+            try {
+                JSONArray a = new JSONArray(res);
+                String[] d = new String[a.length()];
+
+                for(int i=0;i<a.length();i++){
+                    d[i] = a.getJSONObject(i).getString("nama_barang");
+                }
+
+                list.setAdapter(new ArrayAdapter<>(
+                    this,
+                    android.R.layout.simple_list_item_1,
+                    d
+                ));
+
+            } catch (Exception e) {}
+        },
+
+        err -> Toast.makeText(this,"Error",0).show()
+    );
+
+    q.add(r);
+}
+🔥 4. WAJIB (SINGKAT)
+Manifest
+XML
+<uses-permission android:name="android.permission.INTERNET"/>
+
+<application>
+    <activity android:name=".MenuActivity"/>
+    <activity android:name=".DaftarActivity"/>
+    <activity android:name=".MainActivity">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent-filter>
+    </activity>
+</application>
+Gradle
+Gradle
+implementation 'com.android.volley:volley:1.2.1'
+🎯 INTI YANG HARUS LU HAFAL
+Cuma 3 hal:
+Volley buat API
+Intent buat pindah halaman
+JSONArray buat baca JSON
+⚠️ REAL TALK
+Ini udah sesimpel mungkin.
+Kalau ini masih:
+susah dihafal
+atau gak ngerti
+👉 berarti lu belum latihan, bukan kodenya yang susah.
+🔥 TUGAS LU SEKARANG
+Jangan dibaca doang.
+👉 ketik ulang manual 1x
+👉 run
+Kalau lu cuma copy: 👉 besok blank.
